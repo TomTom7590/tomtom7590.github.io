@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LS Stage Universe — Organisation Événementielle</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --gold: #E8B94F;
+  --gold-light: #F5D68A;
+  --deep: #07070F;
+  --card: #0E0E1C;
+  --purple: #7B2FBE;
+  --purple-light: #A855F7;
+  --pink: #E63F8C;
+  --cyan: #00D4FF;
+  --text: #F0EDE8;
+  --muted: #7A7885;
+  --border: rgba(255,255,255,0.07);
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Outfit', sans-serif; background: var(--deep); color: var(--text); overflow-x: hidden; cursor: none; }
+
+/* ── CURSOR ── */
+#cursor { width: 10px; height: 10px; background: var(--gold); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .25s, height .25s, background .25s, border .25s; }
+#cursor.big { width: 42px; height: 42px; background: transparent; border: 1.5px solid var(--gold); }
+#cursor.click { width: 6px; height: 6px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: 1.2rem 4rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(7,7,15,0.75);
+  border-bottom: 1px solid rgba(232,185,79,0.12);
+  transition: padding .3s;
+}
+nav.scrolled { padding: .8rem 4rem; }
+.logo { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-left: auto; background: transparent; border: none; padding: 0; }
+.site-logo { width: 72px; height: auto; display: inline-block; }
+.top-logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.nav-cta { margin-right: 1rem; }
+.footer-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.f-logo { display: flex; align-items: center; }
+.nav-links { display: flex; gap: 2.8rem; list-style: none; flex: 1; }
+.nav-links a { text-decoration: none; color: var(--muted); font-size: .8rem; letter-spacing: 2.5px; text-transform: uppercase; transition: color .3s; position: relative; }
+.nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:var(--gold); transition:width .3s; }
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; border: none; padding: .65rem 1.6rem; border-radius: 6px; font-family: 'Outfit', sans-serif; font-size: .8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: none; transition: opacity .2s, transform .2s; }
+.nav-cta:hover { opacity: .85; transform: translateY(-2px); }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  position: relative; overflow: hidden;
+  padding: 8rem 2rem 6rem;
+}
+.hero-canvas { position: absolute; inset: 0; z-index: 0; }
+.orb { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+.orb1 { width: 600px; height: 600px; background: radial-gradient(circle, #7B2FBE 0%, transparent 70%); top: -150px; left: -150px; opacity: .45; animation: orb1move 10s ease-in-out infinite; }
+.orb2 { width: 500px; height: 500px; background: radial-gradient(circle, #E63F8C 0%, transparent 70%); bottom: -100px; right: -100px; opacity: .35; animation: orb2move 13s ease-in-out infinite; }
+.orb3 { width: 350px; height: 350px; background: radial-gradient(circle, #00D4FF 0%, transparent 70%); top: 45%; left: 55%; opacity: .18; animation: orb3move 8s ease-in-out infinite; }
+@keyframes orb1move { 0%,100%{transform:translate(0,0)} 33%{transform:translate(60px,-40px)} 66%{transform:translate(-30px,50px)} }
+@keyframes orb2move { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,30px)} }
+@keyframes orb3move { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.2)} }
+
+.noise { position: absolute; inset: 0; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 200px; }
+
+.hero-badge { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(232,185,79,.35); padding: .45rem 1.3rem; border-radius: 100px; margin-bottom: 2rem; position: relative; z-index: 1; animation: fadeUp .8s .2s both; }
+.badge-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(232,185,79,.5)} 50%{box-shadow:0 0 0 6px rgba(232,185,79,0)} }
+
+h1.hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4.5rem, 13vw, 10rem); line-height: .88; letter-spacing: 6px; position: relative; z-index: 1; animation: fadeUp .8s .4s both; }
+h1.hero-title .l1 { display: block; color: transparent; -webkit-text-stroke: 2px var(--gold); background: linear-gradient(135deg, var(--gold), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+h1.hero-title .l2 { display: block; color: transparent; -webkit-text-stroke: 2px var(--gold); }
+h1.hero-title .l3 { display: block; background: linear-gradient(90deg, var(--pink), var(--purple-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+.hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 520px; line-height: 1.75; margin-top: 2rem; position: relative; z-index: 1; animation: fadeUp .8s .6s both; font-weight: 300; }
+
+.hero-btns { display: flex; gap: 1rem; margin-top: 2.8rem; position: relative; z-index: 1; flex-wrap: wrap; justify-content: center; animation: fadeUp .8s .8s both; }
+.btn-glow { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; border: none; padding: 1rem 2.5rem; border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: .9rem; font-weight: 700; letter-spacing: 1px; cursor: none; transition: transform .25s, box-shadow .25s; position: relative; overflow: hidden; }
+.btn-glow::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, var(--pink), var(--purple)); opacity:0; transition:opacity .25s; }
+.btn-glow:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(123,47,190,.5); }
+.btn-glow:hover::before { opacity: 1; }
+.btn-glow span { position: relative; z-index: 1; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.2); padding: 1rem 2.5rem; border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: .9rem; font-weight: 600; letter-spacing: 1px; cursor: none; transition: border-color .25s, background .25s; }
+.btn-ghost:hover { border-color: var(--gold); background: rgba(232,185,79,.07); }
+
+.hero-scroll { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .6rem; animation: fadeIn 1s 1.5s both; }
+.scroll-text { font-size: .7rem; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+.scroll-mouse { width: 24px; height: 38px; border: 1.5px solid rgba(255,255,255,.2); border-radius: 12px; display: flex; justify-content: center; padding-top: 6px; }
+.scroll-wheel { width: 3px; height: 8px; background: var(--gold); border-radius: 10px; animation: scrollWheel 2s ease-in-out infinite; }
+@keyframes scrollWheel { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(12px);opacity:0} }
+
+/* ── MARQUEE ── */
+.marquee-section { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.2rem 0; background: rgba(255,255,255,.015); }
+.marquee-track { display: flex; gap: 0; white-space: nowrap; animation: marquee 25s linear infinite; }
+.marquee-item { display: inline-flex; align-items: center; gap: 2rem; padding: 0 2.5rem; font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.marquee-dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── STATS ── */
+#stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.5rem; padding: 5rem 4rem; max-width: 1300px; margin: 0 auto; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2.2rem; text-align: center; transition: border-color .3s, transform .3s, box-shadow .3s; position: relative; overflow: hidden; }
+.stat-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(123,47,190,.08), transparent); opacity:0; transition:opacity .3s; }
+.stat-card:hover { border-color: rgba(232,185,79,.4); transform: translateY(-8px); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.stat-card:hover::before { opacity: 1; }
+.stat-icon { font-size: 1.6rem; margin-bottom: .8rem; display: block; }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; line-height: 1; background: linear-gradient(135deg, var(--gold), var(--gold-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.stat-label { font-size: .8rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: .5rem; }
+
+/* ── SECTION SHARED ── */
+.section-wrap { max-width: 1200px; margin: 0 auto; padding: 6rem 4rem; }
+.section-eyebrow { font-size: .75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--pink); margin-bottom: 1rem; display: block; }
+.section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.8rem, 6vw, 5rem); letter-spacing: 4px; line-height: .95; margin-bottom: 1.2rem; }
+.section-title .accent { color: var(--gold); }
+.section-title .accent-pink { color: var(--pink); }
+.section-desc { color: var(--muted); font-size: 1rem; max-width: 520px; line-height: 1.8; margin-bottom: 3.5rem; font-weight: 300; }
+
+/* ── SERVICES ── */
+#services { background: linear-gradient(180deg, var(--deep) 0%, rgba(123,47,190,.05) 50%, var(--deep) 100%); }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); gap: 1.5rem; }
+.service-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.2rem; cursor: none; transition: all .35s cubic-bezier(.25,.8,.25,1); position: relative; overflow: hidden; group: true; }
+.service-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; background:linear-gradient(90deg, var(--purple), var(--pink)); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+.service-card:hover { border-color: rgba(123,47,190,.35); transform: translateY(-10px); box-shadow: 0 30px 70px rgba(0,0,0,.5); }
+.service-card:hover::after { transform: scaleX(1); }
+.service-icon-wrap { width: 56px; height: 56px; border-radius: 14px; background: rgba(123,47,190,.15); border: 1px solid rgba(123,47,190,.25); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1.5rem; transition: background .3s; }
+.service-card:hover .service-icon-wrap { background: rgba(123,47,190,.3); }
+.service-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: .7rem; color: var(--text); }
+.service-card p { font-size: .9rem; color: var(--muted); line-height: 1.7; font-weight: 300; }
+.service-pill { display: inline-block; margin-top: 1.3rem; font-size: .7rem; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; padding: .35rem 1rem; border-radius: 100px; }
+.pill-prod { background: rgba(0,212,255,.1); color: var(--cyan); border: 1px solid rgba(0,212,255,.2); }
+.pill-corp { background: rgba(232,185,79,.12); color: var(--gold); border: 1px solid rgba(232,185,79,.25); }
+.pill-pres { background: rgba(230,63,140,.1); color: var(--pink); border: 1px solid rgba(230,63,140,.2); }
+.pill-fest { background: rgba(123,47,190,.15); color: var(--purple-light); border: 1px solid rgba(123,47,190,.3); }
+.pill-art { background: rgba(168,85,247,.12); color: #C084FC; border: 1px solid rgba(168,85,247,.25); }
+.pill-tech { background: rgba(0,212,255,.08); color: var(--cyan); border: 1px solid rgba(0,212,255,.15); }
+
+/* ── PROCESS ── */
+#process { background: var(--card); }
+#process .section-wrap { max-width: 1200px; }
+.process-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 0; position: relative; }
+.process-steps::before { content:''; position:absolute; top: 44px; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(232,185,79,.3), transparent); }
+.process-step { text-align: center; padding: 0 1.5rem; position: relative; }
+.step-circle { width: 88px; height: 88px; border-radius: 50%; background: var(--deep); border: 1.5px solid rgba(232,185,79,.3); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; transition: border-color .3s, box-shadow .3s; position: relative; z-index: 1; }
+.step-circle:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(232,185,79,.25); }
+.step-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--gold); line-height: 1; }
+.step-ico { font-size: 1rem; }
+.process-step h4 { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+.process-step p { font-size: .82rem; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+/* ── EVENTS ── */
+#events { position: relative; }
+.events-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem; }
+.events-filters { display: flex; gap: .6rem; flex-wrap: wrap; }
+.filter-btn { 
+  background: transparent; 
+  border: 1.5px solid var(--border); 
+  color: var(--muted); 
+  padding: .55rem 1.3rem; 
+  border-radius: 100px; 
+  font-family: 'Outfit', sans-serif; 
+  font-size: .78rem; 
+  letter-spacing: 1px;
+  font-weight: 600;
+  cursor: none; 
+  transition: all .35s cubic-bezier(.25,.8,.25,1); 
+  position: relative;
+  overflow: hidden;
+}
+.filter-btn::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(123,47,190,.2), rgba(230,63,140,.1));
+  opacity: 0;
+  transition: opacity .35s;
+}
+.filter-btn.active, .filter-btn:hover { 
+  background: rgba(232,185,79,.12); 
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 10px 30px rgba(232,185,79,.15);
+}
+.filter-btn.active::before { opacity: 1; }
+.filter-btn:hover { transform: translateY(-2px); }
+.filter-btn.active { transform: translateY(-2px); }
+.events-list { display: flex; flex-direction: column; gap: 1rem; }
+.event-item { 
+  display: flex; 
+  align-items: center; 
+  gap: 2rem; 
+  background: linear-gradient(135deg, var(--card) 0%, rgba(123,47,190,.04) 100%);
+  border: 1.5px solid var(--border); 
+  border-radius: 18px; 
+  padding: 1.8rem 2.2rem; 
+  text-decoration: none;
+  color: inherit;
+  cursor: none; 
+  transition: all .4s cubic-bezier(.25,.8,.25,1);
+  position: relative; 
+  overflow: hidden;
+  animation: slideInUp .6s ease-out both;
+}
+.event-item::before { 
+  content:''; 
+  position:absolute; 
+  left:0; 
+  top:0; 
+  bottom:0; 
+  width:4px; 
+  background:linear-gradient(180deg, var(--purple), var(--pink)); 
+  transform:scaleY(0); 
+  transform-origin:top; 
+  transition:transform .4s cubic-bezier(.25,.8,.25,1); 
+}
+.event-item:hover { 
+  background: linear-gradient(135deg, rgba(123,47,190,.08), rgba(230,63,140,.06));
+  border-color: rgba(123,47,190,.4); 
+  transform: translateX(12px) translateY(-4px); 
+  box-shadow: 0 20px 60px rgba(123,47,190,.2);
+}
+.event-item:hover::before { transform: scaleY(1); }
+@keyframes slideInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.event-date { text-align: center; min-width: 56px; }
+.event-day { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--gold); line-height: 1; }
+.event-month { font-size: .7rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+.event-sep { width: 1px; height: 48px; background: var(--border); flex-shrink: 0; }
+.event-info { flex: 1; }
+.event-info h4 { font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
+.event-info p { font-size: .83rem; color: var(--muted); }
+.event-badge { font-size: .7rem; padding: .38rem 1rem; border-radius: 100px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
+.badge-concert { background: rgba(230,63,140,.15); color: var(--pink); border: 1px solid rgba(230,63,140,.25); }
+.badge-corpo { background: rgba(0,212,255,.1); color: var(--cyan); border: 1px solid rgba(0,212,255,.2); }
+.badge-gala { background: rgba(232,185,79,.12); color: var(--gold); border: 1px solid rgba(232,185,79,.25); }
+.badge-festival { background: rgba(123,47,190,.15); color: var(--purple-light); border: 1px solid rgba(123,47,190,.3); }
+.badge-birthday { background: rgba(255,105,180,.15); color: #FF69B4; border: 1px solid rgba(255,105,180,.3); }
+.badge-soiree { background: rgba(100,200,255,.15); color: #64C8FF; border: 1px solid rgba(100,200,255,.3); }
+.event-status { font-size: .7rem; margin-left: .5rem; color: var(--muted); }
+.tag-soon { color: #4ade80; }
+
+/* ── GALLERY ── */
+#gallery { background: rgba(255,255,255,.015); }
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto; gap: 1rem; }
+.gallery-item { border-radius: 16px; overflow: hidden; position: relative; aspect-ratio: 4/3; cursor: none; }
+.gallery-item:first-child { grid-column: span 2; aspect-ratio: 16/9; }
+.gallery-item:nth-child(4) { grid-column: span 2; aspect-ratio: 16/9; }
+.gallery-bg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; transition: transform .4s; position: relative; overflow: hidden; }
+.gallery-item:hover .gallery-bg { transform: scale(1.06); }
+.gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 60%); display: flex; align-items: flex-end; padding: 1.5rem; opacity: 0; transition: opacity .3s; }
+.gallery-item:hover .gallery-overlay { opacity: 1; }
+.gallery-overlay h4 { font-size: .9rem; font-weight: 700; }
+.gallery-overlay p { font-size: .78rem; color: var(--muted); }
+.g1 { background: linear-gradient(135deg, #1a0533, #4a1060); }
+.g2 { background: linear-gradient(135deg, #0a1a3a, #0d3d6b); }
+.g3 { background: linear-gradient(135deg, #1a0020, #6b003a); }
+.g4 { background: linear-gradient(135deg, #0a1a0a, #0d5a1e); }
+.g5 { background: linear-gradient(135deg, #1a1000, #7a4500); }
+
+/* ── TESTIMONIALS ── */
+#testimonials { overflow: hidden; }
+.testi-track { display: flex; gap: 1.5rem; animation: tscroll 30s linear infinite; width: max-content; }
+.testi-track:hover { animation-play-state: paused; }
+.testi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 320px; flex-shrink: 0; }
+.testi-stars { color: var(--gold); font-size: .9rem; margin-bottom: 1rem; letter-spacing: 2px; }
+.testi-text { font-size: .88rem; color: var(--muted); line-height: 1.7; font-style: italic; margin-bottom: 1.5rem; font-weight: 300; }
+.testi-author { display: flex; align-items: center; gap: .8rem; }
+.testi-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1rem; flex-shrink: 0; }
+.av1 { background: rgba(123,47,190,.3); color: var(--purple-light); }
+.av2 { background: rgba(230,63,140,.25); color: var(--pink); }
+.av3 { background: rgba(232,185,79,.2); color: var(--gold); }
+.av4 { background: rgba(0,212,255,.15); color: var(--cyan); }
+.av5 { background: rgba(74,222,128,.15); color: #4ade80; }
+.testi-name { font-size: .88rem; font-weight: 700; }
+.testi-role { font-size: .75rem; color: var(--muted); }
+@keyframes tscroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── CONTACT ── */
+#contact { background: linear-gradient(180deg, var(--deep), rgba(123,47,190,.06), var(--deep)); }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.contact-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: .4rem; }
+.form-label { font-size: .75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.form-group input, .form-group select, .form-group textarea {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  padding: .95rem 1.3rem;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: .95rem;
+  font-weight: 300;
+  outline: none;
+  transition: border-color .3s, background .3s;
+  width: 100%;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--purple); background: rgba(123,47,190,.06); }
+.form-group select option { background: #1a1a2e; }
+.form-group textarea { resize: vertical; min-height: 130px; }
+.budget-range { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.budget-btn { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: .6rem; text-align: center; font-family: 'Outfit', sans-serif; font-size: .8rem; color: var(--muted); cursor: none; transition: all .2s; }
+.budget-btn.sel { background: rgba(123,47,190,.15); border-color: var(--purple); color: var(--text); }
+.budget-btn:hover { border-color: rgba(123,47,190,.4); color: var(--text); }
+.submit-btn { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; border: none; padding: 1.1rem 2.5rem; border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: .95rem; font-weight: 700; letter-spacing: 1px; cursor: none; transition: transform .25s, box-shadow .25s, opacity .25s; width: 100%; }
+.submit-btn:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(123,47,190,.5); }
+.submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+.success-msg { display: none; background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.25); border-radius: 10px; padding: 1rem 1.5rem; color: #4ade80; font-size: .9rem; text-align: center; margin-top: .5rem; }
+.contact-info-panel { display: flex; flex-direction: column; gap: .9rem; }
+.info-block { display: flex; gap: 1.2rem; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; transition: border-color .3s; }
+.info-block:hover { border-color: rgba(232,185,79,.25); }
+.info-icon { width: 46px; height: 46px; background: rgba(123,47,190,.15); border: 1px solid rgba(123,47,190,.25); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.info-block h4 { font-size: .75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: .35rem; }
+.info-block p { font-size: .9rem; line-height: 1.6; font-weight: 300; }
+.social-row { display: flex; gap: .8rem; margin-top: .5rem; }
+.social-btn { width: 42px; height: 42px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: none; transition: all .2s; text-decoration: none; }
+.social-btn:hover { background: rgba(123,47,190,.2); border-color: rgba(123,47,190,.4); }
+
+/* ── FOOTER ── */
+footer { background: rgba(0,0,0,.4); border-top: 1px solid var(--border); }
+.footer-inner { max-width: 1200px; margin: 0 auto; padding: 4rem 4rem 3rem; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+.footer-brand .f-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 5px; color: var(--gold); }
+.footer-brand .f-logo span { color: var(--pink); }
+.footer-brand p { font-size: .88rem; color: var(--muted); line-height: 1.7; margin-top: .8rem; font-weight: 300; max-width: 260px; }
+.footer-col h5 { font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text); margin-bottom: 1.2rem; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+.footer-col ul li a { text-decoration: none; font-size: .88rem; color: var(--muted); transition: color .2s; font-weight: 300; }
+.footer-col ul li a:hover { color: var(--gold); }
+.footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.footer-bottom p { font-size: .8rem; color: var(--muted); }
+.footer-bottom .made { color: var(--muted); font-size: .8rem; }
+.footer-bottom .made span { color: var(--pink); }
+
+/* ── CONFETTI ── */
+.confetti-piece { position: fixed; pointer-events: none; z-index: 9998; border-radius: 2px; animation: cffall linear forwards; }
+@keyframes cffall { 0%{opacity:1;transform:translateY(-20px) rotate(0deg) scale(1)} 100%{opacity:0;transform:translateY(100vh) rotate(720deg) scale(.3)} }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── ABOUT ── */
+#about { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.008) 0%, rgba(123,47,190,.04) 50%, rgba(255,255,255,.008) 100%); }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.8rem; margin-bottom: 4rem; }
+.about-card { 
+  background: var(--card); 
+  border: 1.5px solid var(--border); 
+  border-radius: 20px; 
+  padding: 2.4rem 2rem;
+  cursor: none;
+  transition: all .4s cubic-bezier(.25,.8,.25,1);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.about-card::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(123,47,190,.08), transparent);
+  opacity: 0;
+  transition: opacity .4s;
+}
+.about-card:hover {
+  border-color: rgba(232,185,79,.35);
+  transform: translateY(-12px);
+  box-shadow: 0 30px 80px rgba(123,47,190,.25);
+}
+.about-card:hover::before { opacity: 1; }
+.about-card.highlight-card {
+  background: linear-gradient(135deg, var(--card) 0%, rgba(123,47,190,.08) 100%);
+  border-color: rgba(232,185,79,.3);
+  box-shadow: 0 0 40px rgba(232,185,79,.15);
+}
+.about-icon { font-size: 2.8rem; }
+.about-card h3 { 
+  font-size: 1.15rem; 
+  font-weight: 700; 
+  color: var(--text);
+  margin-bottom: .3rem;
+}
+.about-card p { 
+  font-size: .95rem; 
+  color: var(--muted); 
+  line-height: 1.6; 
+  font-weight: 300;
+}
+.about-detail {
+  font-size: .85rem;
+  color: var(--muted);
+  background: rgba(255,255,255,.04);
+  padding: .8rem 1.2rem;
+  border-radius: 12px;
+  border-left: 3px solid var(--gold);
+  margin-top: .3rem;
+}
+.about-banner {
+  background: linear-gradient(135deg, rgba(123,47,190,.12), rgba(230,63,140,.08));
+  border: 1.5px solid rgba(232,185,79,.25);
+  border-radius: 24px;
+  padding: 3rem 2.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.about-banner::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(123,47,190,.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(230,63,140,.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+.banner-content {
+  position: relative;
+  z-index: 1;
+}
+.about-banner h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  color: var(--text);
+  margin-bottom: 1.2rem;
+}
+.about-banner p {
+  font-size: .95rem;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 600px;
+  margin: 0 auto;
+  font-weight: 300;
+}
+
+/* ── RESPONSIVE ABOUT ── */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-card { padding: 1.8rem 1.5rem; }
+  .about-banner { padding: 2rem 1.5rem; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links, .nav-cta { display: none; }
+  #stats { padding: 3rem 1.5rem; }
+  .section-wrap { padding: 4rem 1.5rem; }
+  .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .gallery-item:first-child, .gallery-item:nth-child(4) { grid-column: span 2; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .process-steps::before { display: none; }
+  .form-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-item:first-child, .gallery-item:nth-child(4) { grid-column: span 1; }
+  .footer-top { grid-template-columns: 1fr; }
+  .hero-btns { flex-direction: column; width: 100%; max-width: 300px; }
+  .btn-glow, .btn-ghost { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<canvas id="particleCanvas" style="position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <ul class="nav-links">
+    <li><a href="#about">Qui sommes nous</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Méthode</a></li>
+    <li><a href="#events">Événements</a></li>
+    <li><a href="#gallery">Galerie</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Devis gratuit</button>
+  <a href="#hero" class="logo"><img src="ls.jpg" alt="LS Stage Universe" class="site-logo top-logo"></a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-canvas">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="noise"></div>
+  </div>
+  <div class="hero-badge"><div class="badge-dot"></div>Créateur d'émotions et de souvenirs à votre service</div>
+  <h1 class="hero-title">
+    <span class="l1">LS</span>
+    <span class="l2">Stage</span>
+    <span class="l3">Universe</span>
+  </h1>
+  <p class="hero-sub">Passionné par la musique et le monde du spectacle vivant technique — nous créons et des moments inoubliables. Votre événement devient notre aventure.</p>
+  <div class="hero-btns">
+    <button class="btn-glow" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})"><span>Parler de votre projet</span></button>
+    <button class="btn-ghost" onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">Voir nos événements</button>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-text">Explorer</span>
+    <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><div class="marquee-dot"></div>Concerts & Festivals</div>
+    <div class="marquee-item"><div class="marquee-dot"></div>Soirées Privées</div>
+    <div class="marquee-item"><div class="marquee-dot"></div>Anniversaire</div>
+    <div class="marquee-item"><div class="marquee-dot"></div>Tournées édition 66</div>
+    <div class="marquee-item"><div class="marquee-dot"></div>SUMMER TOUR</div>
+    <div class="marquee-item"><div class="marquee-dot"></div>Fete de la musique</div>
+  
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-card reveal"><span class="stat-icon">🎪</span><div class="stat-num" data-target="350" data-suffix="+">0</div><div class="stat-label">Événements réalisés</div></div>
+  <div class="stat-card reveal"><span class="stat-icon">⭐</span><div class="stat-num" data-target="12" data-suffix=" ans">0</div><div class="stat-label">D'expérience</div></div>
+  <div class="stat-card reveal"><span class="stat-icon">💫</span><div class="stat-num" data-target="98" data-suffix="%">0</div><div class="stat-label">Clients satisfaits</div></div>
+  <div class="stat-card reveal"><span class="stat-icon">🤝</span><div class="stat-num" data-target="40" data-suffix="+">0</div><div class="stat-label">Partenaires</div></div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrap">
+    <span class="section-eyebrow reveal">Notre identité</span>
+    <h2 class="section-title reveal">Qui <span class="accent">Sommes-nous</span></h2>
+    <p class="section-desc reveal">LS Stage Universe est bien plus qu'une agence d'événements — c'est une philosophie de création d'émotions et de souvenirs inoubliables.</p>
+    
+    <div class="about-grid">
+      <!-- Fondateur -->
+      <div class="about-card reveal">
+        <div class="about-icon">👤</div>
+        <h3>Le Fondateur</h3>
+        <p><strong>Tom Prouteau</strong>, alias <strong><span style="color: var(--pink);">TomTom</span></strong>, est la force créative derrière LS Stage Universe.</p>
+        <div class="about-detail">Passion pour la musique et le spectacle vivant depuis toujours, il a décidé de créer une organisation pour partager cette passion avec le monde.</div>
+      </div>
+
+      <!-- Création -->
+      <div class="about-card reveal">
+        <div class="about-icon">📅</div>
+        <h3>Notre Création</h3>
+        <p>LS Stage Universe a été créée le <strong>30 mai 2023</strong>.</p>
+        <div class="about-detail">Il était temps de montrer mes compétences à travers ma passion pour la musique ainsi que le domaine de l'évènementiel. Alors j'ai décidé de créer cette organisation à mes 16 ans et ell a le nom de LS Stage Universe qui veut dire l'univers du son et de la lumière.</div>
+      </div>
+
+      <!-- Mission -->
+      <div class="about-card reveal">
+        <div class="about-icon">🎯</div>
+        <h3>Notre Mission</h3>
+        <p>Partager la <strong>passion de la musique et du spectacle vivant</strong> à travers des événements d'exception.</p>
+        <div class="about-detail">Chaque projet est une opportunité de créer des moments qui resteront gravés à jamais dans les mémoires.</div>
+      </div>
+
+      <!-- Slogan -->
+      <div class="about-card reveal highlight-card">
+        <div class="about-icon">✨</div>
+        <h3>Notre Slogan</h3>
+        <p style="font-size: 1.3rem; color: var(--gold); font-weight: 700; margin: .5rem 0;">Créateur d'émotions<br>et de souvenirs<br>à votre service</p>
+        <div class="about-detail">Voilà notre promesse. Chaque détail compte, chaque moment compte.</div>
+      </div>
+
+      <!-- Localisation -->
+      <div class="about-card reveal">
+        <div class="about-icon">📍</div>
+        <h3>Localisation</h3>
+        <p><strong>85220 L'Aiguillon-sur-Vie</strong></p>
+        <div class="about-detail">Basés en Vendée, dans les Pays de la Loire, mais prêts à intervenir partout en France et au-delà.</div>
+      </div>
+
+      <!-- Collaborations -->
+      <div class="about-card reveal">
+        <div class="about-icon">🤝</div>
+        <h3>Nos Collaborations</h3>
+        <p><strong>LS Events</strong> est agrée à <strong>LS Stage Universe</strong>.</p>
+        <div class="about-detail">Spécialisée dans les événements et la technique pure. Nous sommes prêts à collaborer avec vous !</div>
+      </div>
+    </div>
+
+    <!-- About Banner -->
+    <div class="about-banner reveal">
+      <div class="banner-content">
+        <h3>💫 L'Esprit LS Stage Universe</h3>
+        <p>Professionnalisme, créativité, passion et rigueur. Nous mettons notre cœur dans chaque projet pour transformer votre vision en réalité exceptionnelle.</p>
+        <p style="margin-top: 1.5rem; font-weight: 600; color: var(--gold);">Ensemble, créons des émotions qui dureront une vie entière.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="services">
+  <div class="section-wrap">
+    <span class="section-eyebrow reveal">Ce que nous faisons</span>
+    <h2 class="section-title reveal">Nos <span class="accent">Services</span></h2>
+    <p class="section-desc reveal">De la conception à la réalisation, nous gérons chaque détail pour que votre événement dépasse toutes les attentes.</p>
+    <div class="services-grid">
+      <div class="service-card reveal"><div class="service-icon-wrap">🎤</div><h3>Concerts & Spectacles</h3><p>Booking artistes, production son & lumière, billetterie et logistique complète pour des concerts qui marquent les esprits.</p><span class="service-pill pill-prod">Production</span></div>
+      <div class="service-card reveal"><div class="service-icon-wrap">🏢</div><h3>Fête de la musique</h3><p>Organisation de fêtes de la musique avec une ambiance unique et une programmation soignée.</p><span class="service-pill pill-corp">Corporate</span></div>
+      <div class="service-card reveal"><div class="service-icon-wrap">✨</div><h3>SUMMER TOUR</h3><p>Tournée pendant les saisons estivals.</p><span class="service-pill pill-pres">Prestige</span></div>
+      <div class="service-card reveal"><div class="service-icon-wrap">🎭</div><h3>Festivals & Tournées 66</h3><p>Organisation de festivals multi-scènes et gestion de tournées nationales avec coordination logistique experte.</p><span class="service-pill pill-fest">Festival</span></div>
+      <div class="service-card reveal"><div class="service-icon-wrap">💡</div><h3>Soirées Privées</h3><p>Soirées privées sur mesure pour des occasions exceptionnelles.</p><span class="service-pill pill-art">Direction artistique</span></div>
+      <div class="service-card reveal"><div class="service-icon-wrap">📡</div><h3>Technique & Audiovisuel</h3><p>Son, lumière, vidéo, streaming live — toute la technique de pointe au service de vos événements.</p><span class="service-pill pill-tech">Technique</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-wrap">
+    <span class="section-eyebrow reveal">Comment on travaille</span>
+    <h2 class="section-title reveal">Notre <span class="accent-pink">Méthode</span></h2>
+    <p class="section-desc reveal">Un processus éprouvé pour garantir un événement parfait, du premier appel au dernier applaudissement.</p>
+    <div class="process-steps">
+      <div class="process-step reveal"><div class="step-circle"><div class="step-num">01</div><div class="step-ico">💬</div></div><h4>Écoute & Brief</h4><p>Nous définissons ensemble votre vision, vos objectifs et votre budget.</p></div>
+      <div class="process-step reveal"><div class="step-circle"><div class="step-num">02</div><div class="step-ico">🎨</div></div><h4>Conception</h4><p>Nos créatifs élaborent un concept sur-mesure et une direction artistique unique.</p></div>
+      <div class="process-step reveal"><div class="step-circle"><div class="step-num">03</div><div class="step-ico">⚙️</div></div><h4>Production</h4><p>Coordination de toutes les équipes techniques, artistiques et logistiques.</p></div>
+      <div class="process-step reveal"><div class="step-circle"><div class="step-num">04</div><div class="step-ico">🚀</div></div><h4>Jour J</h4><p>Notre équipe est présente de bout en bout pour un déroulement parfait.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="section-wrap">
+    <div class="events-header">
+      <div>
+        <span class="section-eyebrow reveal">À venir</span>
+        <h2 class="section-title reveal">Prochains <span class="accent">Événements</span></h2>
+      </div>
+      <div class="events-filters">
+        <button class="filter-btn active" onclick="filterEvents('all',this)">✨ Tous</button>
+        <button class="filter-btn" onclick="filterEvents('concert',this)">🎤 Concert</button>
+        <button class="filter-btn" onclick="filterEvents('corporate',this)">🏢 Corporate</button>
+        <button class="filter-btn" onclick="filterEvents('gala',this)">💎 Gala</button>
+        <button class="filter-btn" onclick="filterEvents('birthday',this)">🎂 Anniversaire</button>
+        <button class="filter-btn" onclick="filterEvents('soiree',this)">🌙 Soirée</button>
+      </div>
+    </div>
+    <div class="events-list" id="eventsList">
+      <a class="event-item" data-cat="soiree" href="event1.html" target="_blank"><div class="event-date"><div class="event-day">18</div><div class="event-month">Avr</div></div><div class="event-sep"></div><div class="event-info"><h4>Soirée Chez TomTom</h4><p>📍 L'Aiguillon-sur-Vie &nbsp;•&nbsp; Ambiance conviviale</p></div><span class="event-badge badge-soiree">Soirée</span><span class="event-status tag-soon">● Annulé ! </span></a>
+      <a class="event-item" data-cat="birthday" href="event2.html" target="_blank"><div class="event-date"><div class="event-day">30</div><div class="event-month">Mai</div></div><div class="event-sep"></div><div class="event-info"><h4>Birthday Of TomTom 🎉</h4><p>📍 L'Aiguillon-sur-Vie &nbsp;•&nbsp; Fête d'anniversaire</p></div><span class="event-badge badge-birthday">18th Anniversaire</span><span class="event-status tag-soon">● Bientôt</span></a>
+      <a class="event-item" data-cat="birthday" href="event3.html" target="_blank"><div class="event-date"><div class="event-day">06-07</div><div class="event-month">Juin</div></div><div class="event-sep"></div><div class="event-info"><h4>Birthday TOUR 66 with LS Stage Universe</h4><p>📍 Chez TomTom, L'Aiguillon-sur-Vie &nbsp;•&nbsp; Week-end spécial</p></div><span class="event-badge badge-birthday">Célébration de la Tournée 66</span><span class="event-status tag-soon">● Bientôt</span></a>
+      <a class="event-item" data-cat="birthday" href="event4.html" target="_blank"><div class="event-date"><div class="event-day">13-14</div><div class="event-month">Juin</div></div><div class="event-sep"></div><div class="event-info"><h4>18 ans de TomTom 🎂</h4><p>📍 Foyer Rural, 85220 L'Aiguillon-sur-Vie &nbsp;•&nbsp; Célébration</p></div><span class="event-badge badge-birthday">Évènement Spécial</span><span class="event-status tag-soon">● Bientôt</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-wrap">
+    <span class="section-eyebrow reveal">Nos réalisations</span>
+    <h2 class="section-title reveal">La <span class="accent-pink">Galerie</span></h2>
+    <p class="section-desc reveal">Un aperçu de nos événements les plus mémorables.</p>
+    <div class="gallery-grid">
+      <div class="gallery-item reveal"><div class="gallery-bg g1">🎤</div><div class="gallery-overlay"><div><h4>Rock sur Scène 2024</h4><p>Festival — 5 000 spectateurs</p></div></div></div>
+      <div class="gallery-item reveal"><div class="gallery-bg g2">✨</div><div class="gallery-overlay"><div><h4>Gala de l'Excellence</h4><p>Cérémonie — Château de Loire</p></div></div></div>
+      <div class="gallery-item reveal"><div class="gallery-bg g3">🎭</div><div class="gallery-overlay"><div><h4>Nuit Rose</h4><p>Soirée Corporate — 1 200 invités</p></div></div></div>
+      <div class="gallery-item reveal"><div class="gallery-bg g4">🏆</div><div class="gallery-overlay"><div><h4>Awards Atlantique</h4><p>Remise de prix — Vendée Globe</p></div></div></div>
+      <div class="gallery-item reveal"><div class="gallery-bg g5">🎆</div><div class="gallery-overlay"><div><h4>New Year Show</h4><p>Concert — Saint-Jean-de-Monts</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="padding: 5rem 0; overflow: hidden;">
+  <div class="section-wrap" style="padding-bottom: 2rem;">
+    <span class="section-eyebrow reveal">Ils nous font confiance</span>
+    <h2 class="section-title reveal">Avis <span class="accent">Clients</span></h2>
+  </div>
+  <div style="overflow:hidden; padding: 0 0 1rem;">
+    <div class="testi-track" id="testiTrack">
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"LS Stage Universe a sublimé notre gala annuel. Une équipe d'une professionnalité absolue, à l'écoute de la moindre demande."</p><div class="testi-author"><div class="testi-avatar av1">ML</div><div><div class="testi-name">Marie Laurent</div><div class="testi-role">DRH, Groupe Vendée Industrie</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Notre festival a accueilli 8 000 personnes sans le moindre accroc. Une maîtrise logistique et artistique impressionnante."</p><div class="testi-author"><div class="testi-avatar av2">TC</div><div><div class="testi-name">Thomas Chevalier</div><div class="testi-role">Directeur, Côte de Lumière Events</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"La scénographie créée par leur équipe était à couper le souffle. Nos invités en parlent encore six mois après !"</p><div class="testi-author"><div class="testi-avatar av3">SC</div><div><div class="testi-name">Sophie Clément</div><div class="testi-role">Présidente, Fondation Lumière</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Réactivité, créativité, rigueur — LS Stage Universe réunit tout ce qu'on cherche dans un partenaire événementiel."</p><div class="testi-author"><div class="testi-avatar av4">PD</div><div><div class="testi-name">Philippe Dubois</div><div class="testi-role">CEO, Atlantic Holding</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Troisième événement avec eux cette année. Chaque fois, ils se surpassent. On ne les quitte plus !"</p><div class="testi-author"><div class="testi-avatar av5">AM</div><div><div class="testi-name">Aurélie Moreau</div><div class="testi-role">Event Manager, Mairie de Nantes</div></div></div></div>
+      <!-- duplicate for loop -->
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"LS Stage Universe a sublimé notre gala annuel. Une équipe d'une professionnalité absolue, à l'écoute de la moindre demande."</p><div class="testi-author"><div class="testi-avatar av1">ML</div><div><div class="testi-name">Marie Laurent</div><div class="testi-role">DRH, Groupe Vendée Industrie</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Notre festival a accueilli 8 000 personnes sans le moindre accroc. Une maîtrise logistique et artistique impressionnante."</p><div class="testi-author"><div class="testi-avatar av2">TC</div><div><div class="testi-name">Thomas Chevalier</div><div class="testi-role">Directeur, Côte de Lumière Events</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"La scénographie créée par leur équipe était à couper le souffle. Nos invités en parlent encore six mois après !"</p><div class="testi-author"><div class="testi-avatar av3">SC</div><div><div class="testi-name">Sophie Clément</div><div class="testi-role">Présidente, Fondation Lumière</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Réactivité, créativité, rigueur — LS Stage Universe réunit tout ce qu'on cherche dans un partenaire événementiel."</p><div class="testi-author"><div class="testi-avatar av4">PD</div><div><div class="testi-name">Philippe Dubois</div><div class="testi-role">CEO, Atlantic Holding</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Troisième événement avec eux cette année. Chaque fois, ils se surpassent. On ne les quitte plus !"</p><div class="testi-author"><div class="testi-avatar av5">AM</div><div><div class="testi-name">Aurélie Moreau</div><div class="testi-role">Event Manager, Mairie de Nantes</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-wrap">
+    <span class="section-eyebrow reveal">Travaillons ensemble</span>
+    <h2 class="section-title reveal">Votre <span class="accent">Projet</span><br>Nous <span class="accent-pink">Inspire</span></h2>
+    <p class="section-desc reveal">Créateur d'émotions et de souvenirs à votre service. LS Stage Universe est prêt à collaborer avec vous pour transformer votre vision en réalité. Parlons de votre événement !</p>
+    <div class="contact-grid">
+      <div>
+        <form class="contact-form" id="contactForm" action="https://formsubmit.co/lstageuniverse85@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="Nouveau message depuis LS Stage Universe">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_honey" value="">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Prénom</label><input type="text" id="f-prenom" name="prenom" placeholder="Jean" required></div>
+            <div class="form-group"><label class="form-label">Nom</label><input type="text" id="f-nom" name="nom" placeholder="Dupont" required></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email</label><input type="email" id="f-email" name="email" placeholder="jean.dupont@entreprise.fr" required></div>
+          <div class="form-group"><label class="form-label">Téléphone</label><input type="tel" id="f-tel" name="telephone" placeholder="+33 6 XX XX XX XX"></div>
+          <div class="form-group"><label class="form-label">Type d'événement</label>
+            <select id="f-type" name="type" required>
+              <option value="" disabled selected>Sélectionnez un type</option>
+              <option>🎤 Concert / Spectacle</option>
+              <option>🏢 Événement Corporate</option>
+              <option>✨ Gala / Cérémonie</option>
+              <option>🎭 Festival / Tournée</option>
+              <option>💡 Scénographie / Décor</option>
+              <option>📡 Autre projet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Objet</label>
+            <input type="text" id="f-objet" name="objet" placeholder="Sujet de la demande, par ex. éclairage scène, DJ set, concert privé" required>
+          </div>
+          <div class="form-group"><label class="form-label">Message</label><textarea id="f-message" name="message" placeholder="Date, lieu, type d'événement, attentes particulières..." required></textarea></div>
+          <button type="submit" class="submit-btn" id="submitBtn">Envoyer ma demande →</button>
+          <div class="success-msg" id="successMsg">🎉 Message envoyé ! Vérifiez votre boîte mail, une confirmation a été envoyée.</div>
+          <p style="margin-top:0.8rem;color:var(--muted);font-size:.9rem;">Ce formulaire envoie maintenant un message réel vers <strong>lstageuniverse85@gmail.com</strong>. Vous recevrez également une notification de réussite.</p>
+          <p style="margin-top:0.35rem;color:var(--muted);font-size:.9rem;">Si le message n’apparaît pas, pensez à vérifier le dossier spam.</p>
+          <p id="localWarning" style="margin-top:0.35rem;color:#F5B642;font-size:.95rem;display:none;">⚠️ FormSubmit ne fonctionne pas si cette page est ouverte en local. Lance cette page depuis un serveur (par exemple VS Code Live Server ou <code>python -m http.server</code>).</p>
+        </form>
+      </div>
+      <div class="contact-info-panel">
+        <div class="info-block reveal"><div class="info-icon">📍</div><div><h4>Siège</h4><p>85220 L'Aiguillon-sur-Vie<br>Vendée — Pays de la Loire</p></div></div>
+        <div class="info-block reveal"><div class="info-icon">📞</div><div><h4>Téléphone</h4><p>06 30 14 11 78<br>Du lundi au samedi</p></div></div>
+        <div class="info-block reveal"><div class="info-icon">✉️</div><div><h4>Email</h4><p>lstageuniverse85@gmail.com<br>Réponse rapide garantie</p></div></div>
+        <div class="info-block reveal"><div class="info-icon">⏰</div><div><h4>Horaires</h4><p>Lun – Ven : 10h – 19h<br>Samedi : 10h – 16h</p></div></div>
+        <div class="info-block reveal">
+          <div class="info-icon">📱</div>
+          <div>
+            <h4>Réseaux sociaux</h4>
+            <div class="social-row">
+              <a class="social-btn" href="https://www.instagram.com/ls_stage_universe" target="_blank" rel="noreferrer" title="Instagram">📸</a>
+              <a class="social-btn" href="https://www.tiktok.com/@dj_tomtom85" target="_blank" rel="noreferrer" title="TikTok">🎵</a>
+              <a class="social-btn" href="https://www.youtube.com/@DJ_TomTom85" target="_blank" rel="noreferrer" title="YouTube">▶️</a>
+            </div>
+            <div class="social-row" style="margin-top:0.9rem; gap:0.7rem;">
+              <a class="social-btn" href="https://linktr.ee/TomTomCS" target="_blank" rel="noreferrer" title="Linktree" style="width:auto;min-width:110px;padding:0 1rem;font-size:.82rem;">Linktree</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="f-logo">
+          <img src="ls.jpg" alt="LS" class="footer-logo" style="margin-right: 0.5rem;">
+          <span style="background: linear-gradient(135deg, var(--gold), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">LS Stage Universe</span>
+        </div>
+      </div>
+      <div class="footer-col"><h5>Services</h5><ul><li><a href="#">Concerts</a></li><li><a href="#">Corporate</a></li><li><a href="#">Galas</a></li><li><a href="#">Festivals</a></li><li><a href="#">Scénographie</a></li></ul></div>
+      <div class="footer-col"><h5>Entreprise</h5><ul><li><a href="#">À propos</a></li><li><a href="#">Notre équipe</a></li><li><a href="#">Partenaires</a></li><li><a href="#">Presse</a></li><li><a href="#">Carrières</a></li></ul></div>
+      <div class="footer-col"><h5>Légal</h5><ul><li><a href="#">Mentions légales</a></li><li><a href="#">CGV</a></li><li><a href="#">Confidentialité</a></li><li><a href="#">Cookies</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2023-2026 LS Stage Universe — Tous droits réservés</p>
+      <p class="made">Fait avec <span>♥</span> en Vendée par Tom Prouteau (TomTom)</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+let mx=0, my=0, cx=0, cy=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function animCursor(){
+  cx += (mx-cx)*.15; cy += (my-cy)*.15;
+  cursor.style.left = cx+'px'; cursor.style.top = cy+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.addEventListener('mousedown', ()=>cursor.classList.add('click'));
+document.addEventListener('mouseup', ()=>cursor.classList.remove('click'));
+document.querySelectorAll('button,a,.service-card,.event-item,.stat-card,.gallery-item,.testi-card,.budget-btn,.info-block').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cursor.classList.add('big'));
+  el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
+});
+
+// PARTICLES
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let W,H;
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize',resize);
+const colors=['#E8B94F','#7B2FBE','#E63F8C','#00D4FF','#A855F7'];
+const pts = Array.from({length:70},()=>({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35, r:Math.random()*1.4+.4, c:colors[Math.floor(Math.random()*5)], a:Math.random()*.7+.3 }));
+function drawP(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.globalAlpha=p.a; ctx.fillStyle=p.c; ctx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+  });
+  ctx.globalAlpha=1;
+  requestAnimationFrame(drawP);
+}
+drawP();
+
+function checkFormSubmitHost(){
+  if(window.location.protocol === 'file:'){
+    const warning = document.getElementById('localWarning');
+    if(warning) warning.style.display = 'block';
+    const form = document.getElementById('contactForm');
+    if(form){
+      form.addEventListener('submit', e=>{
+        e.preventDefault();
+        alert('Le formulaire ne peut pas être envoyé depuis un fichier local. Utilise un vrai serveur HTTP ou déploie la page en ligne.');
+      });
+    }
+  }
+}
+checkFormSubmitHost();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY>50);
+});
+
+// REVEAL ON SCROLL
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// COUNTER ANIMATION
+function animateCounters(){
+  document.querySelectorAll('[data-target]').forEach(el=>{
+    const target=parseInt(el.dataset.target);
+    const suffix=el.dataset.suffix||'';
+    let current=0; const step=target/70;
+    const t=setInterval(()=>{
+      current+=step;
+      if(current>=target){ current=target; clearInterval(t); }
+      el.textContent=Math.floor(current)+suffix;
+    },22);
+  });
+}
+const statsObs = new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){ animateCounters(); statsObs.disconnect(); }
+},{threshold:.3});
+statsObs.observe(document.getElementById('stats'));
+
+// EVENT FILTERS
+function filterEvents(cat, btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.event-item').forEach(item=>{
+    item.style.display = (cat==='all'||item.dataset.cat===cat) ? 'flex' : 'none';
+  });
+}
+
+// CONFETTI
+function launchConfetti(){
+  const cls=['#E8B94F','#7B2FBE','#E63F8C','#00D4FF','#ffffff','#A855F7'];
+  for(let i=0;i<80;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      const size=6+Math.random()*8;
+      el.style.cssText=`left:${10+Math.random()*80}%;top:-20px;width:${size}px;height:${size}px;background:${cls[Math.floor(Math.random()*cls.length)]};animation-duration:${1.5+Math.random()*2}s;border-radius:${Math.random()>0.5?'50%':'2px'}`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),3500);
+    },i*35);
+  }
+}
+
+// PARALLAX ORBS
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const o=document.querySelector('.orb1');
+  if(o) o.style.transform=`translateY(${y*.15}px)`;
+});
+</script>
+</body>
+</html>
+
